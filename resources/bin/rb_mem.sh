@@ -43,6 +43,12 @@ if [ "x$pid" != "x" ]; then
 fi
 
 if [ "x$serv" != "x" ]; then
-  pid_serv=$(systemctl show --property MainPID $serv | sed 's/MainPID=//g')
-  pmap -x $pid_serv | grep total | awk '{print $4}' | sed 's/K//'
+  cgroup=$(systemctl show --property ControlGroup --value $serv)
+  stat="/sys/fs/cgroup$cgroup/memory.stat"
+  # Without a cgroup the path would be the root one: the whole system
+  if [ -n "$cgroup" ] && [ -f "$stat" ]; then
+    awk '$1 == "anon" || $1 == "file_mapped" {sum += $2} END {printf "%d\n", sum / 1024}' "$stat"
+  else
+    echo 0
+  fi
 fi
