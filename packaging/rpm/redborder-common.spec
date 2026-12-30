@@ -37,6 +37,8 @@ cp -r resources/etc/* %{buildroot}/etc
 cp resources/scripts/* %{buildroot}/usr/lib/redborder/scripts
 chmod 0755 %{buildroot}/usr/lib/redborder/bin/*
 chmod 0755 %{buildroot}/usr/lib/redborder/scripts/*
+install -D -m 0644 resources/systemd/rb-root-monitors.service %{buildroot}/usr/lib/systemd/system/rb-root-monitors.service
+install -D -m 0644 resources/systemd/rb-root-monitors.timer %{buildroot}/usr/lib/systemd/system/rb-root-monitors.timer
 
 %pre
 getent group redborder >/dev/null || groupadd -r redborder
@@ -52,10 +54,15 @@ exit 0
 %defattr(0644,root,root)
 /etc/profile.d/redborder-common.sh
 /etc/objects/mac_vendors
+/usr/lib/systemd/system/rb-root-monitors.service
+/usr/lib/systemd/system/rb-root-monitors.timer
 
 %doc
 
 %changelog
+* Tue Dec 29 2026 Miguel Negrón <manegron@redborder.com>
+- Add rb_root_monitors.sh and rb-root-monitors.timer (from redborder-manager): the redborder-monitor monitors that need root, on every node
+
 * Thu Nov 26 2026 Miguel Negrón <manegron@redborder.com>
 - Add rb_migrate_to_seaweedfs.sh to migrate the S3 service from MinIO to SeaweedFS
 
