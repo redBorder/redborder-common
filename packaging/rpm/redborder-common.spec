@@ -73,6 +73,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 
 %changelog
 * Wed Dec 30 2026 Miguel Negrón <manegron@redborder.com>
+- rb_root_monitors.sh: a timeout per command and one reading time per monitor, so a hung BMC does not make cache_hits stale
+
+* Wed Dec 30 2026 Miguel Negrón <manegron@redborder.com>
 - systemctl daemon-reload after installing or removing rb-root-monitors.service/.timer, disable the timer on removal
 
 * Tue Dec 29 2026 Miguel Negrón <manegron@redborder.com>
