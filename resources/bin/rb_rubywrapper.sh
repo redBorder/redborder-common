@@ -17,13 +17,13 @@ EOF
 f_execute() {
     local script=$1
     shift 1
-    local args="$@"
 
     rvm gemset use default &>/dev/null
     
     ret=0
     if [ -e $RBDIR/scripts/$script.rb ]; then
-        exec $RBDIR/scripts/$script.rb $args
+        # "$@": an argument with spaces (rbcli maintenance on -m "...") is one argument
+        exec $RBDIR/scripts/$script.rb "$@"
     else
         echo "Error: script $script does not exist under $RBDIR/scripts directory"
         ret=1
@@ -99,7 +99,7 @@ if [ "x$script" == "xrb_rubywrapper.sh" ]; then
         f_delete_links
         ret=0
     elif [ $flag_execute -eq 1 ]; then
-        f_execute $script $@
+        f_execute $script "$@"
         ret=$?
         if [ $ret -ne 0 ]; then
             f_usage
@@ -111,7 +111,7 @@ if [ "x$script" == "xrb_rubywrapper.sh" ]; then
 else
 
     # the applet script was invoked via link
-    f_execute $script $@
+    f_execute $script "$@"
     ret=$?
     if [ $ret -ne 0 ]; then
         f_usage
