@@ -47,6 +47,18 @@ getent passwd redborder >/dev/null || \
     -c "User of redborder framework" redborder -m
 exit 0
 
+%post
+systemctl daemon-reload >/dev/null 2>&1 || :
+
+%preun
+# Removal (not upgrade): stop and disable the timer before its unit goes away
+if [ $1 -eq 0 ]; then
+  systemctl --no-reload disable --now rb-root-monitors.timer >/dev/null 2>&1 || :
+fi
+
+%postun
+systemctl daemon-reload >/dev/null 2>&1 || :
+
 %files
 %defattr(0755,root,root)
 /usr/lib/redborder/bin
@@ -60,6 +72,9 @@ exit 0
 %doc
 
 %changelog
+* Wed Dec 30 2026 Miguel Negrón <manegron@redborder.com>
+- systemctl daemon-reload after installing or removing rb-root-monitors.service/.timer, disable the timer on removal
+
 * Tue Dec 29 2026 Miguel Negrón <manegron@redborder.com>
 - Add rb_root_monitors.sh and rb-root-monitors.timer (from redborder-manager): the redborder-monitor monitors that need root, on every node
 
